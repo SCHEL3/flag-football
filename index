@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flag Football — Squadra</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d1a0b; color: #d4e8ce; font-family: 'Segoe UI', sans-serif; min-height: 100vh; }
+
+  .header { background: #0a1408; border-bottom: 1px solid #1f3318; padding: 18px 20px; position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .back-btn { background: none; border: none; color: #5dbd7a; font-size: 22px; cursor: pointer; padding: 2px 8px; }
+  .header-title { font-size: 17px; font-weight: 800; }
+  .header-sub { font-size: 12px; color: #8fa88a; margin-top: 2px; }
+
+  .content { padding: 16px; padding-bottom: 100px; }
+
+  /* LIST */
+  .empty-state { text-align: center; padding: 80px 20px; color: #4a5a45; }
+  .empty-icon { font-size: 52px; margin-bottom: 12px; }
+  .empty-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; color: #5a6e56; }
+
+  .player-card { background: #13200f; border: 1px solid #1f3318; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: border-color 0.15s; }
+  .player-card:active { border-color: #5dbd7a; }
+  .player-name { font-weight: 700; font-size: 16px; margin-bottom: 5px; }
+  .player-tags { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tag { background: #1e3a28; color: #5dbd7a; border-radius: 20px; padding: 3px 11px; font-size: 11px; font-weight: 700; }
+  .tag-gray { color: #8fa88a; font-size: 12px; }
+  .card-right { display: flex; align-items: center; gap: 8px; }
+  .delete-btn { background: none; border: none; color: #e05c3a; font-size: 18px; cursor: pointer; padding: 4px 8px; line-height: 1; }
+  .arrow { color: #5dbd7a; font-size: 22px; }
+
+  /* FAB */
+  .fab { position: fixed; bottom: 28px; right: 20px; background: #2d7a4a; border: none; border-radius: 50%; width: 58px; height: 58px; font-size: 30px; color: #fff; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 200; transition: background 0.15s; }
+  .fab:active { background: #3ab56e; }
+
+  /* FORM */
+  .section-label { font-size: 11px; font-weight: 700; color: #5dbd7a; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .divider { height: 1px; background: #1f3318; margin: 4px 0 20px; }
+
+  input, textarea { width: 100%; background: #13200f; border: 1px solid #1f3318; color: #d4e8ce; border-radius: 8px; padding: 10px 12px; font-size: 15px; margin-bottom: 10px; font-family: inherit; }
+  input:focus, textarea:focus { outline: none; border-color: #5dbd7a; }
+  input::placeholder, textarea::placeholder { color: #4a5a45; }
+  textarea { resize: vertical; }
+
+  .row2 { display: flex; gap: 10px; }
+  .row2 input { flex: 1; }
+
+  .attr-label { font-size: 12px; color: #8fa88a; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 7px; }
+  .attr-row { margin-bottom: 16px; }
+  .rating-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+  .rating-btn { width: 30px; height: 30px; border-radius: 6px; border: none; cursor: pointer; font-weight: 700; font-size: 13px; background: #1e2a1a; color: #4a5a45; transition: background 0.1s, color 0.1s; }
+  .rating-btn.active-low { background: #e05c3a; color: #fff; }
+  .rating-btn.active-mid { background: #e6b93a; color: #fff; }
+  .rating-btn.active-high { background: #3ab56e; color: #fff; }
+
+  .roles { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .role-btn { padding: 7px 14px; border-radius: 20px; border: none; cursor: pointer; font-weight: 600; font-size: 13px; background: #1e2a1a; color: #8fa88a; transition: background 0.1s, color 0.1s; }
+  .role-btn.active { background: #3ab56e; color: #fff; }
+
+  .save-btn { width: 100%; padding: 14px; background: #2d7a4a; border: none; border-radius: 10px; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; transition: background 0.2s; }
+  .save-btn:active { background: #3ab56e; }
+  .save-btn.done { background: #3ab56e; }
+
+  /* DETAIL */
+  .detail-header-card { background: #13200f; border: 1px solid #1f3318; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .detail-name { font-size: 24px; font-weight: 800; margin-bottom: 5px; }
+  .detail-meta { color: #8fa88a; font-size: 13px; margin-bottom: 10px; }
+  .detail-role-classic { color: #8fa88a; font-size: 12px; margin-top: 8px; }
+
+  .detail-section { background: #13200f; border: 1px solid #1f3318; border-radius: 12px; padding: 16px; margin-bottom: 10px; }
+  .detail-section-title { font-weight: 700; color: #5dbd7a; font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 14px; }
+  .stat-row { margin-bottom: 10px; }
+  .stat-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .stat-name { font-size: 13px; color: #8fa88a; }
+  .stat-val { font-size: 13px; font-weight: 700; }
+  .stat-val.high { color: #3ab56e; }
+  .stat-val.mid { color: #e6b93a; }
+  .stat-val.low { color: #e05c3a; }
+  .stat-val.none { color: #4a5a45; }
+  .bar-bg { background: #1e2a1a; border-radius: 4px; height: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+  .bar-high { background: #3ab56e; }
+  .bar-mid { background: #e6b93a; }
+  .bar-low { background: #e05c3a; }
+
+  .edit-btn { background: #1e2a1a; border: none; color: #5dbd7a; border-radius: 8px; padding: 7px 14px; cursor: pointer; font-size: 13px; font-weight: 600; }
+
+  /* Hidden views */
+  .view { display: none; }
+  .view.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- LIST VIEW -->
+<div id="view-list" class="view active">
+  <div class="header">
+    <div class="header-left">
+      <div>
+        <div class="header-title">🏈 Squadra Flag</div>
+        <div class="header-sub" id="player-count">0 giocatori</div>
+      </div>
+    </div>
+  </div>
+  <div class="content" id="player-list">
+    <div class="empty-state">
+      <div class="empty-icon">🏈</div>
+      <div class="empty-title">Nessun giocatore ancora</div>
+      <div style="font-size:13px;">Premi + per aggiungere</div>
+    </div>
+  </div>
+  <button class="fab" onclick="openForm()">+</button>
+</div>
+
+<!-- FORM VIEW -->
+<div id="view-form" class="view">
+  <div class="header">
+    <div class="header-left">
+      <button class="back-btn" onclick="goList()">←</button>
+      <div class="header-title" id="form-title">Nuovo Giocatore</div>
+    </div>
+  </div>
+  <div class="content">
+
+    <div class="section-label">👤 Info Base</div>
+    <input type="text" id="f-nome" placeholder="Nome *">
+    <div class="row2">
+      <input type="text" id="f-altezza" placeholder="Altezza (es. 1.85)">
+      <input type="text" id="f-peso" placeholder="Peso (kg)">
+    </div>
+    <input type="text" id="f-ruolo-classico" placeholder="Ruolo football classico (ND se non sai)">
+    <div class="attr-label" style="margin-bottom:8px;">Ruolo Flag</div>
+    <div class="roles" id="roles-container"></div>
+    <div class="divider" style="margin-top:16px;"></div>
+
+    <div class="section-label">💪 Attributi Fisici</div>
+    <div id="fisici-container"></div>
+    <div class="divider"></div>
+
+    <div class="section-label">⚔️ Attacco</div>
+    <div id="attacco-container"></div>
+    <div class="divider"></div>
+
+    <div class="section-label">🛡️ Difesa</div>
+    <div id="difesa-container"></div>
+    <div class="divider"></div>
+
+    <div class="section-label">📝 Note</div>
+    <textarea id="f-note" placeholder="Note libere..." rows="3"></textarea>
+
+    <button class="save-btn" id="save-btn" onclick="savePlayer()">Salva Giocatore</button>
+  </div>
+</div>
+
+<!-- DETAIL VIEW -->
+<div id="view-detail" class="view">
+  <div class="header">
+    <div class="header-left">
+      <button class="back-btn" onclick="goList()">←</button>
+      <div class="header-title" id="detail-name-header"></div>
+    </div>
+    <button class="edit-btn" onclick="openEditCurrent()">Modifica</button>
+  </div>
+  <div class="content" id="detail-content"></div>
+</div>
+
+<script>
+const RUOLI = ["QB","Receiver","Center","Difensore","ND"];
+const FISICI = [{k:"velocita",l:"Velocità"},{k:"resistenza",l:"Resistenza"},{k:"forza",l:"Forza"},{k:"esplosivita",l:"Esplosività"},{k:"agilita",l:"Agilità"}];
+const ATTACCO = [{k:"ricezione",l:"Ricezione"},{k:"lancio",l:"Lancio"},{k:"route_running",l:"Route Running"},{k:"visione",l:"Visione di gioco"}];
+const DIFESA = [{k:"copertura_uomo",l:"Copertura uomo"},{k:"copertura_zona",l:"Copertura zona"},{k:"lettura_qb",l:"Lettura del QB"},{k:"reazione",l:"Reazione / Anticipazione"}];
+const ALL_ATTRS = [...FISICI,...ATTACCO,...DIFESA];
+
+let players = JSON.parse(localStorage.getItem("flag_players")||"[]");
+let editIndex = null;
+let currentDetailIndex = null;
+let ratings = {};
+let selectedRole = "";
+
+function save() { localStorage.setItem("flag_players", JSON.stringify(players)); }
+
+function goList() {
+  show("list");
+  renderList();
+}
+
+function show(v) {
+  document.querySelectorAll(".view").forEach(el=>el.classList.remove("active"));
+  document.getElementById("view-"+v).classList.add("active");
+}
+
+// BUILD RATING BUTTONS
+function buildRatings(containerId, attrs) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = "";
+  attrs.forEach(a => {
+    const div = document.createElement("div");
+    div.className = "attr-row";
+    div.innerHTML = `<div class="attr-label">${a.l}</div><div class="rating-btns" id="rb-${a.k}"></div>`;
+    c.appendChild(div);
+    const rb = document.getElementById("rb-"+a.k);
+    for(let i=1;i<=10;i++){
+      const btn = document.createElement("button");
+      btn.className = "rating-btn";
+      btn.textContent = i;
+      btn.dataset.val = i;
+      btn.dataset.key = a.k;
+      btn.onclick = () => setRating(a.k, i);
+      rb.appendChild(btn);
+    }
+  });
+}
+
+function setRating(key, val) {
+  ratings[key] = val;
+  const btns = document.querySelectorAll(`#rb-${key} .rating-btn`);
+  btns.forEach(b => {
+    const n = parseInt(b.dataset.val);
+    b.className = "rating-btn";
+    if(n <= val) {
+      if(val<=4) b.classList.add("active-low");
+      else if(val<=7) b.classList.add("active-mid");
+      else b.classList.add("active-high");
+    }
+  });
+}
+
+function buildRoles() {
+  const c = document.getElementById("roles-container");
+  c.innerHTML = "";
+  RUOLI.forEach(r => {
+    const btn = document.createElement("button");
+    btn.className = "role-btn" + (selectedRole===r?" active":"");
+    btn.textContent = r;
+    btn.onclick = () => { selectedRole=r; buildRoles(); };
+    c.appendChild(btn);
+  });
+}
+
+function openForm(index=null) {
+  editIndex = index;
+  ratings = {};
+  selectedRole = "";
+  document.getElementById("form-title").textContent = index!==null ? "Modifica Giocatore" : "Nuovo Giocatore";
+  buildRatings("fisici-container", FISICI);
+  buildRatings("attacco-container", ATTACCO);
+  buildRatings("difesa-container", DIFESA);
+  buildRoles();
+
+  if(index!==null) {
+    const p = players[index];
+    document.getElementById("f-nome").value = p.nome||"";
+    document.getElementById("f-altezza").value = p.altezza||"";
+    document.getElementById("f-peso").value = p.peso||"";
+    document.getElementById("f-ruolo-classico").value = p.ruolo_classico||"";
+    document.getElementById("f-note").value = p.note||"";
+    selectedRole = p.ruolo_flag||"";
+    ALL_ATTRS.forEach(a => { if(p[a.k]) setRating(a.k, p[a.k]); });
+    buildRoles();
+  } else {
+    document.getElementById("f-nome").value="";
+    document.getElementById("f-altezza").value="";
+    document.getElementById("f-peso").value="";
+    document.getElementById("f-ruolo-classico").value="";
+    document.getElementById("f-note").value="";
+  }
+
+  const btn = document.getElementById("save-btn");
+  btn.textContent = "Salva Giocatore";
+  btn.className = "save-btn";
+  show("form");
+}
+
+function savePlayer() {
+  const nome = document.getElementById("f-nome").value.trim();
+  if(!nome) { alert("Inserisci il nome!"); return; }
+  const player = {
+    nome,
+    altezza: document.getElementById("f-altezza").value.trim(),
+    peso: document.getElementById("f-peso").value.trim(),
+    ruolo_classico: document.getElementById("f-ruolo-classico").value.trim(),
+    ruolo_flag: selectedRole,
+    note: document.getElementById("f-note").value.trim(),
+  };
+  ALL_ATTRS.forEach(a => { player[a.k] = ratings[a.k]||0; });
+
+  if(editIndex!==null) players[editIndex]=player;
+  else players.push(player);
+  save();
+
+  const btn = document.getElementById("save-btn");
+  btn.textContent = "✓ Salvato!";
+  btn.className = "save-btn done";
+  setTimeout(() => goList(), 900);
+}
+
+function deletePlayer(i, e) {
+  e.stopPropagation();
+  if(!confirm(`Eliminare ${players[i].nome}?`)) return;
+  players.splice(i,1);
+  save();
+  renderList();
+}
+
+function openDetail(i) {
+  currentDetailIndex = i;
+  const p = players[i];
+  document.getElementById("detail-name-header").textContent = p.nome;
+
+  let html = `<div class="detail-header-card">
+    <div class="detail-name">${p.nome}</div>
+    <div class="detail-meta">${p.altezza?p.altezza+'m':''} ${p.peso?'· '+p.peso+'kg':''}</div>
+    ${p.ruolo_flag?`<span class="tag">${p.ruolo_flag}</span>`:''}
+    ${p.ruolo_classico?`<div class="detail-role-classic">Football classico: ${p.ruolo_classico}</div>`:''}
+  </div>`;
+
+  [[FISICI,"💪 Fisico"],[ATTACCO,"⚔️ Attacco"],[DIFESA,"🛡️ Difesa"]].forEach(([attrs,title]) => {
+    html += `<div class="detail-section"><div class="detail-section-title">${title}</div>`;
+    attrs.forEach(a => {
+      const v = p[a.k]||0;
+      const cls = v>=8?"high":v>=5?"mid":v>0?"low":"none";
+      const barCls = v>=8?"bar-high":v>=5?"bar-mid":"bar-low";
+      html += `<div class="stat-row">
+        <div class="stat-top"><span class="stat-name">${a.l}</span><span class="stat-val ${cls}">${v||"—"}</span></div>
+        <div class="bar-bg"><div class="bar-fill ${v?barCls:''}" style="width:${v*10}%"></div></div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  if(p.note) html += `<div class="detail-section"><div class="detail-section-title">📝 Note</div><div style="font-size:14px;line-height:1.6;">${p.note}</div></div>`;
+
+  document.getElementById("detail-content").innerHTML = html;
+  show("detail");
+}
+
+function openEditCurrent() { openForm(currentDetailIndex); }
+
+function renderList() {
+  const c = document.getElementById("player-count");
+  const l = document.getElementById("player-list");
+  c.textContent = `${players.length} giocator${players.length===1?'e':'i'} registrat${players.length===1?'o':'i'}`;
+  if(!players.length) {
+    l.innerHTML = `<div class="empty-state"><div class="empty-icon">🏈</div><div class="empty-title">Nessun giocatore ancora</div><div style="font-size:13px;">Premi + per aggiungere</div></div>`;
+    return;
+  }
+  l.innerHTML = players.map((p,i) => `
+    <div class="player-card" onclick="openDetail(${i})">
+      <div>
+        <div class="player-name">${p.nome}</div>
+        <div class="player-tags">
+          ${p.ruolo_flag?`<span class="tag">${p.ruolo_flag}</span>`:''}
+          ${p.altezza?`<span class="tag-gray">${p.altezza}m</span>`:''}
+          ${p.peso?`<span class="tag-gray">${p.peso}kg</span>`:''}
+        </div>
+      </div>
+      <div class="card-right">
+        <button class="delete-btn" onclick="deletePlayer(${i},event)">✕</button>
+        <span class="arrow">›</span>
+      </div>
+    </div>`).join("");
+}
+
+renderList();
+</script>
+</body>
+</html>
